@@ -4,7 +4,8 @@ set -e
 cd "$(dirname "$0")"
 APP=build/薰子.app
 rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-swiftc -O -swift-version 5 Sources/main.swift -o "$APP/Contents/MacOS/Kaoruko" -framework AppKit -framework ServiceManagement
+swiftc -O -whole-module-optimization -swift-version 5 Sources/main.swift -o "$APP/Contents/MacOS/Kaoruko" -framework AppKit -framework ServiceManagement
+strip -x "$APP/Contents/MacOS/Kaoruko"
 cp -R Resources/frames "$APP/Contents/Resources/"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 VERSION=$(cat VERSION)

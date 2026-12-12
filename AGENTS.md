@@ -12,9 +12,9 @@ Builds into `build/`, copies the `.app` bundle to `~/Applications/`, and relaunc
 
 ## Project Structure
 
-- `Sources/main.swift`: All application logic (`Pet` window/animation/menu, `QuotaWatcher` CSV reader, `CodexWatcher` session log reader, `FolderWatcher` for `~/.pet-quota/` and Claude Usage Tracker cache, `LiveFetcher` 5-minute background poller, `BubbleView` speech bubble).
-- `Resources/frames/`: Kaoruko's 8 transparent PNG frames (`day_` / `night_` × `idle`, `blink`, `read`, `hold`), plus `claude_`, `gpt_`, `gemini_` × `idle`, `blink` for the other looks (540×842, same aspect, bottom-aligned feet). A look without `read` / `hold` uses `idle`.
-- Looks (`Skin` enum, `Prefs.skin`, the right-click Look submenu): only Kaoruko changes outfits; other looks follow the day/night schedule silently (petals vs stars) and hide the outfit menu items. `changeSkin(to:)` swaps frames mid-spin. Debug command `skin:<kaoruko|claude|gpt|gemini>`.
+- `Sources/main.swift`: All application logic (`Pet` window/animation/menu/event-driven hit-testing, `QuotaWatcher` CSV reader, `CodexWatcher` session log reader, `FolderWatcher` for `~/.pet-quota/` and Claude Usage Tracker cache, `LiveFetcher` 5-minute background poller, `BubbleView` speech bubble). Disk scanning runs on a serial background `ioQueue` and publishes snapshots to main; frames load lazily on demand with 64px-wide downsampled alpha hit-test bitmaps.
+- `Resources/frames/`: Kaoruko's 8 transparent PNG frames (`day_` / `night_` × `idle`, `blink`, `read`, `hold`), plus `claude_`, `gpt_`, `gemini_` × `idle`, `blink`, `read`, `treat` for the three AI looks (540×842, same aspect, bottom-aligned feet). A look without `hold` falls back to `idle`.
+- Looks (`Skin` enum, `Prefs.skin`, the right-click Look submenu): only Kaoruko changes outfits; other looks follow the day/night schedule silently and hide the outfit menu items. Each look has its own right-click actions, dialogue lines, `BubbleTheme` colors, and ambient particles (`changeSkin(to:)` swaps frames and bubble theme mid-spin). Debug command `skin:<kaoruko|claude|gpt|gemini>`.
 - `tools/skin-cutout.py` / `tools/skin-frames.py`: how the three AI looks were cut from front views of three-view sheets and given closed-eye blink frames.
 - `tools/cutout.py`: Removes white backgrounds from character sprites (requires Pillow, numpy, scipy).
 - `extras/claude-statusline.sh`: Claude Code statusline hook writing official `rate_limits` into `~/.pet-quota/claude.json`.
@@ -44,6 +44,6 @@ A built-in debug command pipe is disabled by default:
 Everything runs on Core Animation layers for <1% CPU and ~20 MB RAM. Avoid per-frame CPU bitmap redraws:
 
 - Nested layers keep motions independent: `mover` (hops, squash/stretch, outfit spin) -> `swing` (60 fps drag spring) -> `lean` (cursor tilt / sleep droop) -> `body` (breathing).
-- Hair/skirt wind effect slices the sprite into 36 horizontal strips sharing one backing image, applying a phase-shifted sine wave down the torso/skirt with 1pt overlap to prevent seams.
-- Speech bubbles animate text reveal using transparent placeholders so layout never jumps, expanding upward from the feet.
-- Click-through hit-testing checks image alpha under the cursor and bubble bounds.
+- Hair/skirt wind effect merges the static head (`0~0.35`) and feet (`0.85~1`) into 1 layer each and slices the middle (`0.35~0.85`) into 12 strips sharing one backing image (14 layers total, linear filtering, 1pt overlap to prevent seams). Animations and timers automatically pause when the window is hidden or the display/system sleeps, resuming immediately on show/wake.
+- Speech bubbles animate text reveal in-place on a mutable attributed string so layout never jumps, expanding upward from the feet.
+- Mouse tracking is event-driven (global/local `NSEvent` monitors, 0 CPU wakeups when idle) rather than a polling timer; click-through hit-testing checks the downsampled alpha bitmap under the cursor and bubble bounds.
