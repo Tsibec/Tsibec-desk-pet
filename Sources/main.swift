@@ -79,7 +79,7 @@ final class Prefs {
     static var useCodex: Bool { get { d.object(forKey: "useCodex") as? Bool ?? true } set { d.set(newValue, forKey: "useCodex") } }
     static var mutedSources: [String] { get { d.stringArray(forKey: "mutedSources") ?? [] } set { d.set(newValue, forKey: "mutedSources") } }
     static var codexHome: String { d.string(forKey: "codexHome") ?? (NSHomeDirectory() + "/.codex") }
-    static var csvPath: String { d.string(forKey: "csvPath") ?? (NSHomeDirectory() + "/Documents/forai/额度记录.csv") }
+    static var csvPath: String { d.string(forKey: "csvPath") ?? (NSHomeDirectory() + "/.claude/quota-log.csv") }
 }
 
 private enum Fmt {

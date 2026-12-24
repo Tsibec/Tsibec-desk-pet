@@ -15,7 +15,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>薰子</string>
   <key>CFBundleDisplayName</key><string>薰子</string>
-  <key>CFBundleIdentifier</key><string>com.emma.kaoruko-pet</string>
+  <key>CFBundleIdentifier</key><string>com.tsibec.kaoruko-pet</string>
   <key>CFBundleExecutable</key><string>Kaoruko</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
@@ -24,7 +24,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSDocumentsFolderUsageDescription</key><string>薰子要读 Documents/forai/额度记录.csv，额度变化时提醒你。</string>
+  <key>NSDocumentsFolderUsageDescription</key><string>薰子要读你设置的额度记录，额度变化时提醒你。</string>
 </dict></plist>
 PLIST
 codesign --force --sign - "$APP" >/dev/null 2>&1
